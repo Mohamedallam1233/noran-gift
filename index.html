@@ -4,4 +4,115 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حكايتنا يا نوران 🎄</title>
-<!-- Content truncated for this simulation - full file will be uploaded in actual -->
+<meta name="claude:search" content="A festive Arabic gift page telling a couple’s year as a timeline. It opens like a present, plays a Christmas tune, shows falling snow and counts down to the new year.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0c1f3a;--deep:#143057;--snow:#f4f8ff;--gold:#f2c66d;--berry:#c8334a;--pine:#1f6b4f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--night);color:var(--snow);font:400 18px/1.9 Tajawal,Tahoma,sans-serif;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+h1,h2,h3{font-family:'Aref Ruqaa',serif;line-height:1.5}
+button{font:700 1.1rem Tajawal,sans-serif;background:var(--berry);color:var(--snow);border:2px solid var(--gold);border-radius:40px;padding:12px 30px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
+#gate{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,var(--deep),var(--night));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#gate .g{font-size:6rem;animation:shake 1.8s infinite}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(-9deg)}82%,94%{transform:rotate(9deg)}}
+#mute{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:10;padding:6px 14px;font-size:.95rem;display:none}
+#skip{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:10;padding:6px 14px;font-size:.95rem;display:none;background:transparent;border-color:var(--snow)}
+main{max-width:680px;margin:0 auto;padding:28px 18px 120px;position:relative;z-index:2}
+.card{background:linear-gradient(145deg,rgba(20,48,87,.92),rgba(12,31,58,.95));border:1px solid rgba(242,198,109,.35);border-radius:22px;padding:22px 20px;margin:22px 0;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.card h2{color:var(--gold);margin-bottom:10px;font-size:1.55rem}
+.timeline{position:relative;padding-right:22px}
+.timeline::before{content:'';position:absolute;right:7px;top:8px;bottom:8px;width:3px;background:linear-gradient(var(--gold),var(--berry))}
+.ev{position:relative;margin:18px 0;padding:12px 16px;background:rgba(255,255,255,.04);border-radius:14px;border:1px solid rgba(255,255,255,.08)}
+.ev::before{content:'';position:absolute;right:-19px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--night)}
+.ev .d{color:var(--gold);font-size:.9rem;font-weight:700}
+#pics{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0;-webkit-overflow-scrolling:touch}
+#pics img{width:220px;height:280px;object-fit:cover;border-radius:16px;scroll-snap-align:center;border:2px solid transparent;opacity:.55;transition:.35s}
+#pics img.on{opacity:1;border-color:var(--gold);transform:scale(1.03)}
+#dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+#dots span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer}
+#dots span.on{background:var(--gold)}
+#wish{display:none;text-align:center;padding:28px 12px}
+#wish h2{font-size:2rem;color:var(--gold);margin-bottom:12px}
+#count{font-size:2.4rem;font-weight:700;color:var(--berry);letter-spacing:2px;margin:16px 0}
+footer{text-align:center;opacity:.6;font-size:.85rem;padding:20px}
+</style>
+<script src="js/photo1.js"></script>
+<script src="js/photo2.js"></script>
+<script src="js/photo3.js"></script>
+<script src="js/photo4.js"></script>
+<script src="js/photo5.js"></script>
+<script src="js/photo6.js"></script>
+<script src="js/photo7.js"></script>
+<script src="js/photo8.js"></script>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div id="gate">
+<div class="g">🎁</div>
+<h1>هدية خاصة لنوران</h1>
+<p>اضغطي عشان تفتحي الحكاية</p>
+<button id="open">افتح الهدية 🎄</button>
+</div>
+<button id="mute">⏸</button>
+<button id="skip">⏭</button>
+<main id="main" style="display:none">
+<div class="card">
+<h2>حكايتنا</h2>
+<p>من أول ما اتعرفنا لحد دلوقتي... كل لحظة حلوة محفورة في قلبي.</p>
+</div>
+<div class="card">
+<h2>رحلتنا مع بعض</h2>
+<div class="timeline" id="tl"></div>
+</div>
+<div class="card">
+<h2>صورنا</h2>
+<div id="pics"></div>
+<div id="dots"></div>
+</div>
+<div class="card" id="wish">
+<h2>كل سنة وأنتِ أجمل</h2>
+<p>كل سنة وأنتِ أقرب لقلبي، وكل سنة وحكايتنا أحلى.</p>
+<div id="count">--:--:--</div>
+<p>العد التنازلي لـ 2027</p>
+</div>
+</main>
+<footer>صُنع بحب ❤️</footer>
+<script>
+const $=id=>document.getElementById(id);
+const MY_SONGS=[];
+const PHOTOS=8;
+const PHOTO_DATA=[window.PHOTO_1,window.PHOTO_2,window.PHOTO_3,window.PHOTO_4,window.PHOTO_5,window.PHOTO_6,window.PHOTO_7,window.PHOTO_8];
+let ac,vol,i=0,song=0,next=0,paused=false,mp3;
+const TUNES=[
+[[0,4,7,12],[0,5,9,12],[0,4,7,11],[0,5,9,12]],
+[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],
+];
+function synth(){if(ac)try{ac.close()}catch(e){};ac=new (window.AudioContext||window.webkitAudioContext)();vol=ac.createGain();vol.gain.value=.12;vol.connect(ac.destination);const t=TUNES[song%TUNES.length];let t0=ac.currentTime+.05;t.forEach((ch,ci)=>{ch.forEach((n,ni)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=220*Math.pow(2,n/12);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.18,t0+.05);g.gain.exponentialRampToValueAtTime(.001,t0+.9);o.connect(g);g.connect(vol);o.start(t0);o.stop(t0+1);});t0+=1.1});setTimeout(()=>{if(!paused){song++;synth()}},t.length*1100+200)}
+function track(){mp3.src=MY_SONGS[song%MY_SONGS.length];mp3.play()}
+function startMusic(){if(MY_SONGS.length){mp3=new Audio();mp3.onended=()=>{song++;track()};track()}else synth()}
+function pause(p){if(mp3)p?mp3.pause():mp3.play();else if(ac)p?ac.suspend():ac.resume()}
+$("mute").onclick=()=>{paused=!paused;$("mute").textContent=paused?"▶":"⏸";pause(paused)};
+$("skip").onclick=()=>{paused=false;$("mute").textContent="⏸";if(mp3){song++;track()}else if(ac){ac.close();song=(song+1)%TUNES.length;synth()}};
+const events=[
+{d:"أول لقاء",t:"اللحظة اللي غيرت كل حاجة"},
+{d:"ضحكتنا الأولى",t:"من ساعتها والدنيا ألوان"},
+{d:"أول خروج",t:"يوم ما عرفنا إننا مناسبين لبعض"},
+{d:"لحظة خاصة",t:"لما قلنا اللي في قلبنا"},
+{d:"مغامراتنا",t:"كل مكان روحناه بقى ذكريات"},
+{d:"النهاردة",t:"وإحنا أقرب من أي وقت فات"},
+];
+events.forEach(e=>{const d=document.createElement("div");d.className="ev";d.innerHTML=`<div class="d">${e.d}</div><div>${e.t}</div>`;$("tl").append(d)});
+let imgs=[],dots=[],cur=0,timer;
+const PHOTO_DATA2=[window.PHOTO_1,window.PHOTO_2,window.PHOTO_3,window.PHOTO_4,window.PHOTO_5,window.PHOTO_6,window.PHOTO_7,window.PHOTO_8];
+for(let k=0;k<PHOTOS;k++){const m=new Image();m.src=PHOTO_DATA2[k];m.alt="صورة "+(k+1);$("pics").append(m);imgs.push(m);
+const s=document.createElement("span");s.onclick=()=>show(k);$("dots").append(s);dots.push(s)}
+function show(n){imgs[cur].className=dots[cur].className="";cur=n;imgs[n].className=dots[n].className="on";clearInterval(timer);timer=setInterval(()=>show((cur+1)%PHOTOS),3500)}
+show(0);
+function boom(){const c=$("snow"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const parts=[];for(let i=0;i<80;i++)parts.push({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*3+1,v:Math.random()*1.5+.5,a:Math.random()*Math.PI*2});function draw(){x.clearRect(0,0,c.width,c.height);parts.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a)*.3;p.a+=.01;if(p.y>c.height)p.y=-5;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fillStyle="rgba(255,255,255,.8)";x.fill()});requestAnimationFrame(draw)}draw()}
+function countdown(){const end=new Date("2027-01-01T00:00:00");function tick(){const now=new Date(),d=end-now;if(d<=0){$("count").textContent="🎉 2027!";return}const h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3);$("count").textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;requestAnimationFrame(tick)}tick()}
+$("open").onclick=()=>{$("gate").style.display="none";$("main").style.display="block";$("mute").style.display=$("skip").style.display="block";startMusic();boom();countdown();$("wish").style.display="block";for(let k=0;k<8;k++)setTimeout(boom,k*350)};
+</script>
+</body>
+</html>
