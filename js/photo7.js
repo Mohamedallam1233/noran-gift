@@ -1,1 +1,0 @@
-window.PHOTO_7="data:image/jpeg;base64,PLACEHOLDER_FOR_NOW";
